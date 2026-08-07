@@ -31,14 +31,14 @@ Repository source and safe workspace. See `roadmap.md` for scope and exit criter
 
 ## Validation status
 
-Checks after transferring the documentation into the Git checkout on 2026-08-06:
+Checks after reviewing the documentation boundaries on 2026-08-06:
 
-- `python -m pytest`: 6 passed, 1 skipped because this Windows environment did not permit symlink
-  creation.
+- `python -m pytest --basetemp <workspace-temp>`: 6 passed, 1 skipped because this Windows
+  environment did not permit symlink creation.
 - `python -m ruff check .`: passed.
 - `python -m mypy`: passed with 9 source files checked.
-- `git diff --cached --check`: passed after staging the documentation set.
-- Referenced project-document paths and terminology were reviewed against the repository.
+- `git diff --check`: passed.
+- Safety-boundary terminology and project-document references were reviewed for consistency.
 
 ## Known issues and open questions
 

@@ -40,8 +40,8 @@ The names below express responsibilities and boundaries, not finalized interface
 | Stage | Responsibility | State |
 | --- | --- | --- |
 | `RepositorySource` | Describe and validate an allowed local or remote repository input. | Active design; no model exists. |
-| `RepositoryWorkspace` | Materialize an isolated, bounded workspace without executing repository code. | Active design; no abstraction exists. |
-| `InventoryScanner` | Produce a deterministic, portable record of safe files and exclusions. | Initial local implementation exists. |
+| `RepositoryWorkspace` | Materialize an isolated, bounded workspace while protecting the host from untrusted content. | Active design; no abstraction exists. |
+| `InventoryScanner` | Normalize workspace contents into a deterministic, typed record of safe files and exclusions. | Initial local implementation exists. |
 | `RepositoryClassifier` | Infer languages, frameworks, build systems, and tooling from inventory evidence. | Planned. |
 | `AnalyzerRegistry` | Select deterministic, specialized analyzers for classified repositories. | Planned. |
 | `EvidenceBundle` | Hold curated facts and bounded excerpts for downstream consumers. | Planned. |
@@ -52,9 +52,14 @@ The names below express responsibilities and boundaries, not finalized interface
 
 ### Safety and data boundaries
 
-Inventory is the normalization and safety boundary between an arbitrary repository and the rest of
-the system. It must remain passive and deterministic: repository input is untrusted, and Readify
-must not run its code, scripts, builds, package managers, hooks, or discovered commands.
+Repository acquisition and workspace materialization are the host-safety boundary. They validate
+allowed sources, enforce acquisition limits, isolate untrusted content, and restrict cleanup to
+workspaces created by Readify. Repository content must never be executed: Readify does not run its
+code, scripts, builds, package managers, hooks, or discovered commands.
+
+Inventory is the normalization and downstream-access boundary. It converts workspace contents into
+bounded, typed repository facts while centralizing traversal, exclusion, and size-limit behavior.
+Downstream stages must not bypass inventory to walk an unrestricted repository filesystem.
 
 Classification and analyzers should operate on the normalized inventory and perform explicitly
 bounded reads when richer evidence is required. Their output should become a typed
@@ -63,8 +68,8 @@ consume that curated evidence rather than receive unrestricted filesystem access
 
 This creates a deliberate divide:
 
-- Repository acquisition, inventory, classification, analysis, evidence selection, and validation
-  are deterministic and testable.
+- Repository acquisition, workspace materialization, inventory, classification, analysis, evidence
+  selection, and validation are deterministic and testable.
 - LLM generation is probabilistic and constrained by an explicit plan and evidence bundle.
 
 ## Durable decisions
@@ -95,23 +100,25 @@ already implemented.
 - **Context:** Trustworthy README output requires repository facts to be discovered independently
   of generation.
 - **Rationale:** Deterministic stages are reproducible and can constrain probabilistic behavior.
-- **Consequences:** Acquisition, inventory, classification, analysis, evidence selection, planning,
-  and validation remain separate from LLM generation.
+- **Consequences:** Acquisition, workspace materialization, inventory, classification, analysis,
+  evidence selection, planning, and validation remain separate from LLM generation.
 
 ### D-004: Treat repository inputs as untrusted
 
 - **Status:** Accepted
 - **Context:** An analyzed repository can contain malicious code, hooks, files, or metadata.
 - **Rationale:** Inspection must not grant repository content an execution path.
-- **Consequences:** Readify does not execute repository code or discovered commands. Workspaces,
-  reads, sizes, traversal, and later network operations must be bounded and tested.
+- **Consequences:** Acquisition and workspace materialization protect the host. Readify does not
+  execute repository code or discovered commands. Workspaces, reads, sizes, traversal, and later
+  network operations must be bounded and tested.
 
-### D-005: Make inventory the normalization and safety boundary
+### D-005: Make inventory the normalization and downstream-access boundary
 
 - **Status:** Accepted
 - **Context:** Arbitrary repository layouts need a stable representation before later stages can
   reason about them safely.
-- **Rationale:** A portable inventory centralizes traversal, exclusion, and limit behavior.
+- **Rationale:** A portable inventory centralizes traversal, exclusion, and limit behavior while
+  preventing downstream stages from using unrestricted filesystem access.
 - **Consequences:** Later stages build on typed inventory output instead of independently walking
   an unrestricted repository. Changes to inventory semantics require focused safety tests.
 
