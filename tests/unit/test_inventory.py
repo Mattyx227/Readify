@@ -50,18 +50,18 @@ def test_inventory_excludes_sensitive_files_directories_and_large_files(tmp_path
 
 
 def test_inventory_does_not_follow_symlinks(tmp_path: Path) -> None:
-    target = tmp_path / "target"
-    target.mkdir()
-    (target / "data.txt").write_text("data", encoding="utf-8")
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "data.txt").write_text("data", encoding="utf-8")
     link = tmp_path / "linked"
     try:
-        link.symlink_to(target, target_is_directory=True)
+        link.symlink_to(source, target_is_directory=True)
     except OSError:
         pytest.skip("creating symlinks is not permitted on this system")
 
     result = inventory_directory(tmp_path)
 
-    assert [item.path for item in result.files] == ["target/data.txt"]
+    assert [item.path for item in result.files] == ["source/data.txt"]
     assert ("linked", "symbolic link") in {
         (item.path, item.reason) for item in result.excluded
     }
