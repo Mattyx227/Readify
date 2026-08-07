@@ -1,0 +1,135 @@
+# Project context
+
+## Purpose and scope
+
+Readify is building an evidence-driven workflow for generating or updating repository README
+files. The installed Python package and CLI are currently named `ai-readme-agent`, `readme_agent`,
+and `readme-agent`; changing those names is not part of the current documentation work.
+
+The MVP boundary is a reliable local workflow that accepts a repository source, creates a safe
+workspace, inventories and classifies the repository, collects structured evidence, plans and
+generates a README, validates it, and can optionally create a branch, commit, and pull request.
+
+Repository intelligence beyond README generation is strategic context, not current scope. A future
+system might reuse normalized repository data for onboarding, architecture or dependency
+understanding, service mapping, change-impact analysis, or incident context. The MVP should keep
+reasonable extension points without implementing those workflows or their speculative
+abstractions.
+
+## Architecture today
+
+Only the local inventory foundation exists:
+
+1. The `readme-agent inventory` CLI accepts a local directory and optional safety limits.
+2. `inventory_directory` resolves and walks that directory without following symlinks.
+3. The scanner excludes known sensitive files, dependency and build directories, VCS metadata,
+   symlinks, junctions, and oversized files. It bounds file count, individual file size, and total
+   included size.
+4. It emits immutable dataclass models for included files, exclusions, and the complete inventory.
+5. The CLI serializes that model as stable, path-sorted JSON to standard output or a file.
+
+The implementation does not acquire remote repositories, isolate a repository workspace, classify
+languages or tooling, run specialized analyzers, collect an evidence bundle, call an LLM, plan or
+validate a README, or perform Git hosting operations. The local path accepted by the CLI is a
+primitive input, not an implemented `RepositorySource` abstraction.
+
+## Intended staged pipeline
+
+The names below express responsibilities and boundaries, not finalized interfaces.
+
+| Stage | Responsibility | State |
+| --- | --- | --- |
+| `RepositorySource` | Describe and validate an allowed local or remote repository input. | Active design; no model exists. |
+| `RepositoryWorkspace` | Materialize an isolated, bounded workspace without executing repository code. | Active design; no abstraction exists. |
+| `InventoryScanner` | Produce a deterministic, portable record of safe files and exclusions. | Initial local implementation exists. |
+| `RepositoryClassifier` | Infer languages, frameworks, build systems, and tooling from inventory evidence. | Planned. |
+| `AnalyzerRegistry` | Select deterministic, specialized analyzers for classified repositories. | Planned. |
+| `EvidenceBundle` | Hold curated facts and bounded excerpts for downstream consumers. | Planned. |
+| `ReadmePlanner` | Choose an evidence-supported README structure and content plan. | Planned. |
+| `ReadmeGenerator` | Use the plan and evidence to generate or update README content through an LLM. | Planned. |
+| `ReadmeValidator` | Check structure, unsupported claims, safety constraints, and output quality. | Planned. |
+| Git integration | Optionally create a branch, commit the validated change, and open a pull request. | Later MVP work. |
+
+### Safety and data boundaries
+
+Inventory is the normalization and safety boundary between an arbitrary repository and the rest of
+the system. It must remain passive and deterministic: repository input is untrusted, and Readify
+must not run its code, scripts, builds, package managers, hooks, or discovered commands.
+
+Classification and analyzers should operate on the normalized inventory and perform explicitly
+bounded reads when richer evidence is required. Their output should become a typed
+`EvidenceBundle`. Planning, LLM generation, validation, and other downstream workflows should
+consume that curated evidence rather than receive unrestricted filesystem access.
+
+This creates a deliberate divide:
+
+- Repository acquisition, inventory, classification, analysis, evidence selection, and validation
+  are deterministic and testable.
+- LLM generation is probabilistic and constrained by an explicit plan and evidence bundle.
+
+## Durable decisions
+
+These lightweight records capture accepted direction. They do not imply that every consequence is
+already implemented.
+
+### D-001: Use Python as the primary implementation language
+
+- **Status:** Accepted
+- **Context:** The package, CLI, models, and tests are implemented in Python 3.12.
+- **Rationale:** Continue the established implementation and tooling baseline.
+- **Consequences:** New MVP components should normally use the existing Python package and its
+  pytest, Ruff, and mypy checks.
+
+### D-002: Keep README generation as the MVP
+
+- **Status:** Accepted
+- **Context:** Normalized repository data could support many workflows, but none has been built.
+- **Rationale:** A narrow product outcome makes the pipeline testable and prevents speculative
+  platform work.
+- **Consequences:** Broader repository-intelligence workflows remain strategic context and do not
+  drive near-term implementation.
+
+### D-003: Analyze deterministically before using an LLM
+
+- **Status:** Accepted
+- **Context:** Trustworthy README output requires repository facts to be discovered independently
+  of generation.
+- **Rationale:** Deterministic stages are reproducible and can constrain probabilistic behavior.
+- **Consequences:** Acquisition, inventory, classification, analysis, evidence selection, planning,
+  and validation remain separate from LLM generation.
+
+### D-004: Treat repository inputs as untrusted
+
+- **Status:** Accepted
+- **Context:** An analyzed repository can contain malicious code, hooks, files, or metadata.
+- **Rationale:** Inspection must not grant repository content an execution path.
+- **Consequences:** Readify does not execute repository code or discovered commands. Workspaces,
+  reads, sizes, traversal, and later network operations must be bounded and tested.
+
+### D-005: Make inventory the normalization and safety boundary
+
+- **Status:** Accepted
+- **Context:** Arbitrary repository layouts need a stable representation before later stages can
+  reason about them safely.
+- **Rationale:** A portable inventory centralizes traversal, exclusion, and limit behavior.
+- **Consequences:** Later stages build on typed inventory output instead of independently walking
+  an unrestricted repository. Changes to inventory semantics require focused safety tests.
+
+### D-006: Give LLMs curated structured evidence
+
+- **Status:** Accepted
+- **Context:** Raw filesystem access makes scope, privacy, prompt injection, and unsupported claims
+  harder to control.
+- **Rationale:** Curated evidence is reviewable, bounded, and attributable to deterministic analysis.
+- **Consequences:** The generator consumes an evidence bundle and plan, not the repository tree
+  directly.
+
+### D-007: Evolve through a staged, minimally extensible pipeline
+
+- **Status:** Accepted
+- **Context:** The MVP has several distinct responsibilities and a possible longer-term platform
+  direction.
+- **Rationale:** Clear stages support isolated testing and replacement while a milestone-driven
+  approach avoids premature abstractions.
+- **Consequences:** Preserve separation of concerns, but add interfaces and registries only when the
+  active milestone has a concrete need for them.
