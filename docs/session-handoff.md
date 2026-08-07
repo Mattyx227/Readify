@@ -8,7 +8,9 @@ architecture and rationale in `project-context.md`.
 - Python 3.12 package `readme_agent`, distributed as `ai-readme-agent` version `0.1.0`.
 - CLI command `readme-agent inventory` inventories an existing local directory and emits JSON.
 - Implemented modules: immutable inventory models, passive bounded scanner, and CLI serialization.
-- Seven unit tests cover inventory and CLI behavior.
+- Ten unit tests cover inventory and CLI behavior.
+- A lightweight GitHub Actions gate enforces 90% branch-aware coverage, Ruff linting, and strict
+  mypy checks on Python 3.12.
 - No acquisition/workspace abstraction, classifier, analyzer registry, evidence bundle, README
   generation or validation, LLM integration, API, or Git delivery exists.
 
@@ -31,14 +33,14 @@ Repository source and safe workspace. See `roadmap.md` for scope and exit criter
 
 ## Validation status
 
-Checks after reviewing the documentation boundaries on 2026-08-06:
+Checks after adding the lightweight quality gate on 2026-08-06:
 
-- `python -m pytest --basetemp <workspace-temp>`: 6 passed, 1 skipped because this Windows
-  environment did not permit symlink creation.
+- `python -m pytest --basetemp <workspace-temp> --cov=readme_agent --cov-branch
+  --cov-report=term-missing --cov-fail-under=90`: 9 passed, 1 skipped because this Windows
+  environment did not permit symlink creation; total coverage was 91.11%.
 - `python -m ruff check .`: passed.
 - `python -m mypy`: passed with 9 source files checked.
 - `git diff --check`: passed.
-- Safety-boundary terminology and project-document references were reviewed for consistency.
 
 ## Known issues and open questions
 

@@ -2,7 +2,12 @@ from pathlib import Path
 
 import pytest
 
-from readme_agent.inventory import InventoryLimitError, InventoryLimits, inventory_directory
+from readme_agent.inventory import (
+    InventoryError,
+    InventoryLimitError,
+    InventoryLimits,
+    inventory_directory,
+)
 
 
 def test_inventory_is_sorted_and_records_file_metadata(tmp_path: Path) -> None:
@@ -45,18 +50,18 @@ def test_inventory_excludes_sensitive_files_directories_and_large_files(tmp_path
 
 
 def test_inventory_does_not_follow_symlinks(tmp_path: Path) -> None:
-    target = tmp_path / "target"
-    target.mkdir()
-    (target / "data.txt").write_text("data", encoding="utf-8")
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "data.txt").write_text("data", encoding="utf-8")
     link = tmp_path / "linked"
     try:
-        link.symlink_to(target, target_is_directory=True)
+        link.symlink_to(source, target_is_directory=True)
     except OSError:
         pytest.skip("creating symlinks is not permitted on this system")
 
     result = inventory_directory(tmp_path)
 
-    assert [item.path for item in result.files] == ["target/data.txt"]
+    assert [item.path for item in result.files] == ["source/data.txt"]
     assert ("linked", "symbolic link") in {
         (item.path, item.reason) for item in result.excluded
     }
@@ -70,9 +75,21 @@ def test_inventory_raises_when_file_count_limit_is_exceeded(tmp_path: Path) -> N
         inventory_directory(tmp_path, InventoryLimits(max_files=1))
 
 
+def test_inventory_raises_when_total_size_limit_is_exceeded(tmp_path: Path) -> None:
+    (tmp_path / "data.txt").write_text("content", encoding="utf-8")
+
+    with pytest.raises(InventoryLimitError, match="included file size"):
+        inventory_directory(tmp_path, InventoryLimits(max_total_size=1))
+
+
+def test_inventory_limits_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="max_total_size must be greater than zero"):
+        InventoryLimits(max_total_size=0)
+
+
 def test_inventory_rejects_a_file_as_root(tmp_path: Path) -> None:
     file_path = tmp_path / "file.txt"
     file_path.write_text("content", encoding="utf-8")
 
-    with pytest.raises(Exception, match="not a directory"):
+    with pytest.raises(InventoryError, match="not a directory"):
         inventory_directory(file_path)

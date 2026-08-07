@@ -77,7 +77,7 @@ Paths inside the report use forward slashes for portability. Results are sorted 
 ## Quality checks
 
 ```powershell
-python -m pytest
+python -m pytest --cov=readme_agent --cov-branch --cov-report=term-missing --cov-fail-under=90
 python -m ruff check .
 python -m mypy
 ```
