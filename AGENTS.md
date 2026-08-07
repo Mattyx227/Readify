@@ -39,5 +39,7 @@ on it.
 - Update the relevant project document when a change affects architecture, durable decisions,
   milestone state, or the operational handoff. Avoid copying stable context into the handoff.
 - Run the relevant tests, linting, type checks, and validation before completing work.
+- Maintain the configured quality gate: at least 90% branch-aware test coverage, Ruff linting, and
+  strict mypy checks.
 - In the final handoff, summarize changed files, validation performed, assumptions, and unresolved
   issues.
