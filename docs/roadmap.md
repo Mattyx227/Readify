@@ -11,6 +11,8 @@ structured repository evidence. Future repository-intelligence workflows are not
 - A milestone is complete only when all documented exit criteria are satisfied.
 - Subsequent milestones must not be started speculatively.
 - Work outside the active milestone requires an explicit roadmap change or user request.
+- Meaningful pipeline advancements run the pinned routine benchmark profile. Completing a
+  milestone also requires the milestone profile, including its expected resource-limit case.
 
 ## Completed: deterministic local inventory foundation
 
@@ -55,6 +57,9 @@ Exit criteria:
   normalization and downstream-access boundary.
 - Tests cover success, invalid input, limits, cleanup, and malicious or unsafe repository features
   relevant to acquisition.
+- The pinned routine benchmark repositories can be materialized at their exact commits and passed
+  to inventory without executing repository content; the milestone stress case fails safely at its
+  configured limit.
 - pytest, Ruff, and mypy pass.
 
 ## Subsequent MVP milestones

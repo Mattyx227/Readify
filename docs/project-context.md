@@ -140,3 +140,15 @@ already implemented.
   approach avoids premature abstractions.
 - **Consequences:** Preserve separation of concerns, but add interfaces and registries only when the
   active milestone has a concrete need for them.
+
+### D-008: Use a pinned public-repository benchmark corpus
+
+- **Status:** Accepted
+- **Context:** Pipeline changes need repeatable examples across languages, repository shapes, and
+  resource sizes without allowing upstream branch movement to change results silently.
+- **Rationale:** A small routine corpus provides representative feedback after meaningful
+  advancements, while a milestone-only stress case verifies bounded failure behavior.
+- **Consequences:** `benchmarks/repositories.toml` is the source of truth. Repositories are pinned to
+  exact commits, materialized only through Readify's acquisition boundary, and never executed.
+  Routine cases run after meaningful pipeline advancements; the full corpus runs before a milestone
+  is completed. Pin or membership changes are deliberate and reviewed.

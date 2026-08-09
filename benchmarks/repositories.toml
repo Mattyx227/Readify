@@ -1,0 +1,135 @@
+schema_version = 1
+captured_at = "2026-08-08"
+default_profile = "routine"
+
+[profiles.routine]
+purpose = "Run after each meaningful pipeline advancement."
+
+[profiles.milestone]
+purpose = "Run before completing a milestone; includes resource-limit stress coverage."
+
+[[repositories]]
+id = "itsdangerous"
+name = "pallets/itsdangerous"
+clone_url = "https://github.com/pallets/itsdangerous.git"
+default_branch = "main"
+commit = "672971d66a2ef9f85151e53283113f33d642dabd"
+profiles = ["routine", "milestone"]
+size_tier = "tiny"
+languages = ["Python", "Shell"]
+traits = ["library", "src-layout", "pyproject"]
+inventory_expectation = "success"
+repository_size_kib = 894
+tree_blob_count = 50
+tree_blob_bytes = 282547
+tree_max_blob_bytes = 162288
+tree_truncated = false
+gitlink_count = 0
+
+[[repositories]]
+id = "chi"
+name = "go-chi/chi"
+clone_url = "https://github.com/go-chi/chi.git"
+default_branch = "master"
+commit = "8b258c7bb28f97a5f2a856ff7ef962578fec9215"
+profiles = ["routine", "milestone"]
+size_tier = "small"
+languages = ["Go", "Makefile"]
+traits = ["library", "http-router", "examples"]
+inventory_expectation = "success"
+repository_size_kib = 3855
+tree_blob_count = 99
+tree_blob_bytes = 404874
+tree_max_blob_bytes = 58795
+tree_truncated = false
+gitlink_count = 0
+
+[[repositories]]
+id = "express"
+name = "expressjs/express"
+clone_url = "https://github.com/expressjs/express.git"
+default_branch = "master"
+commit = "a3714473feb3d2908add734d340e7755fd85e0a3"
+profiles = ["routine", "milestone"]
+size_tier = "small"
+languages = ["JavaScript"]
+traits = ["library", "web-framework", "npm"]
+inventory_expectation = "success"
+repository_size_kib = 9843
+tree_blob_count = 213
+tree_blob_bytes = 713381
+tree_max_blob_bytes = 127281
+tree_truncated = false
+gitlink_count = 0
+
+[[repositories]]
+id = "spring-petclinic"
+name = "spring-projects/spring-petclinic"
+clone_url = "https://github.com/spring-projects/spring-petclinic.git"
+default_branch = "main"
+commit = "88e37c15cf6fc8490b01bc3e8e2c800cec1ac272"
+profiles = ["routine", "milestone"]
+size_tier = "medium"
+languages = ["CSS", "Java", "HTML", "SCSS", "Dockerfile"]
+traits = ["web-application", "spring", "mixed-frontend-backend"]
+inventory_expectation = "success"
+repository_size_kib = 10983
+tree_blob_count = 131
+tree_blob_bytes = 1400682
+tree_max_blob_bytes = 370273
+tree_truncated = false
+gitlink_count = 0
+
+[[repositories]]
+id = "ripgrep"
+name = "BurntSushi/ripgrep"
+clone_url = "https://github.com/BurntSushi/ripgrep.git"
+default_branch = "master"
+commit = "3fce3b5bb0236da2df6d99672afb8a719642eca7"
+profiles = ["routine", "milestone"]
+size_tier = "medium"
+languages = ["Rust", "Python", "Shell", "Roff", "Ruby", "Lua"]
+traits = ["cli", "cargo-workspace", "multi-crate"]
+inventory_expectation = "success"
+repository_size_kib = 5700
+tree_blob_count = 237
+tree_blob_bytes = 3255973
+tree_max_blob_bytes = 246353
+tree_truncated = false
+gitlink_count = 0
+
+[[repositories]]
+id = "jq"
+name = "jqlang/jq"
+clone_url = "https://github.com/jqlang/jq.git"
+default_branch = "master"
+commit = "603db3f57741d217ba651e61086b550a72148b83"
+profiles = ["routine", "milestone"]
+size_tier = "large"
+languages = ["C", "M4", "Shell", "Yacc", "jq", "C++", "Makefile", "Lex", "Python"]
+traits = ["cli", "autotools", "submodule", "oversized-file"]
+inventory_expectation = "success_with_exclusions"
+repository_size_kib = 7968
+tree_blob_count = 428
+tree_blob_bytes = 4761694
+tree_max_blob_bytes = 1416382
+tree_truncated = false
+gitlink_count = 1
+
+[[repositories]]
+id = "typescript"
+name = "microsoft/TypeScript"
+clone_url = "https://github.com/microsoft/TypeScript.git"
+default_branch = "main"
+commit = "b465fdbfe175304d9b977da137b2c178ae1091d3"
+profiles = ["milestone"]
+size_tier = "stress"
+languages = ["TypeScript", "JavaScript", "Shell"]
+traits = ["compiler", "large-test-corpus", "resource-limit"]
+inventory_expectation = "file_count_limit"
+repository_size_kib = 2960270
+tree_blob_count = 53309
+tree_blob_bytes = 268561246
+tree_max_blob_bytes = 10413867
+tree_truncated = true
+gitlink_count = 0

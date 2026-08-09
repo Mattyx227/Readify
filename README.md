@@ -74,6 +74,17 @@ exceeded, or the output cannot be written.
 
 Paths inside the report use forward slashes for portability. Results are sorted by relative path.
 
+## Benchmark corpus
+
+Readify maintains a pinned corpus of public repositories across Python, Go, JavaScript, Java,
+Rust, C, and TypeScript. The routine profile is intended for meaningful pipeline advancements;
+the milestone profile adds a large resource-limit stress case. See
+[`docs/benchmark-corpus.md`](docs/benchmark-corpus.md) for the repositories and execution protocol.
+
+The current inventory-only implementation cannot acquire the remote corpus itself. Repository
+materialization must be added through the safe-workspace milestone rather than a standalone clone
+script.
+
 ## Quality checks
 
 ```powershell
