@@ -18,20 +18,23 @@ abstractions.
 
 ## Architecture today
 
-Only the local inventory foundation exists:
+The local inventory foundation and typed repository-source boundary exist:
 
-1. The `readme-agent inventory` CLI accepts a local directory and optional safety limits.
-2. `inventory_directory` resolves and walks that directory without following symlinks.
-3. The scanner excludes known sensitive files, dependency and build directories, VCS metadata,
+1. Frozen source models distinguish an existing local directory from a supported public Git URL.
+2. Source validation currently permits local directories and unauthenticated GitHub repository
+   URLs over HTTPS; it rejects credentials, other protocols, and other hosts.
+3. The `readme-agent inventory` CLI accepts a local directory and optional safety limits.
+4. `inventory_directory` resolves and walks that directory without following symlinks.
+5. The scanner excludes known sensitive files, dependency and build directories, VCS metadata,
    symlinks, junctions, and oversized files. It bounds file count, individual file size, and total
    included size.
-4. It emits immutable dataclass models for included files, exclusions, and the complete inventory.
-5. The CLI serializes that model as stable, path-sorted JSON to standard output or a file.
+6. It emits immutable dataclass models for included files, exclusions, and the complete inventory.
+7. The CLI serializes that model as stable, path-sorted JSON to standard output or a file.
 
 The implementation does not acquire remote repositories, isolate a repository workspace, classify
 languages or tooling, run specialized analyzers, collect an evidence bundle, call an LLM, plan or
-validate a README, or perform Git hosting operations. The local path accepted by the CLI is a
-primitive input, not an implemented `RepositorySource` abstraction.
+validate a README, or perform Git hosting operations. The existing CLI is not yet wired to the
+repository-source models.
 
 ## Intended staged pipeline
 
@@ -39,7 +42,7 @@ The names below express responsibilities and boundaries, not finalized interface
 
 | Stage | Responsibility | State |
 | --- | --- | --- |
-| `RepositorySource` | Describe and validate an allowed local or remote repository input. | Active design; no model exists. |
+| `RepositorySource` | Describe and validate an allowed local or remote repository input. | Initial typed models and policy validation exist. |
 | `RepositoryWorkspace` | Materialize an isolated, bounded workspace while protecting the host from untrusted content. | Active design; no abstraction exists. |
 | `InventoryScanner` | Normalize workspace contents into a deterministic, typed record of safe files and exclusions. | Initial local implementation exists. |
 | `RepositoryClassifier` | Infer languages, frameworks, build systems, and tooling from inventory evidence. | Planned. |
