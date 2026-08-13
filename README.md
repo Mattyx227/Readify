@@ -1,9 +1,9 @@
-# AI README Agent
+# Readify
 
-AI README Agent is an evidence-driven tool for inspecting software repositories and, in later
-milestones, generating trustworthy README files. The current foundation validates supported
-repository sources, materializes them in bounded temporary workspaces, and implements a passive,
-deterministic inventory. It does not execute repository code or call an LLM.
+Readify is an evidence-driven tool for inspecting software repositories and, in later milestones,
+generating trustworthy README files. The current foundation validates supported repository
+sources, materializes them in bounded temporary workspaces, and implements a passive, deterministic
+inventory. It does not execute repository code or call an LLM.
 
 ## Current capabilities
 

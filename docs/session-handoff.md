@@ -29,6 +29,8 @@ Classification. See `roadmap.md` for scope and exit criteria.
 
 ## Latest session decisions
 
+- Standardized human-facing project wording on Readify. The installed distribution, Python import
+  package, and CLI keep their existing technical identifiers pending a separately scoped migration.
 - Added a frozen, slotted `RepositoryWorkspace` containing only its owned root path, with lifecycle
   controlled by the `materialize` context manager.
 - Added acquisition limits of 60 seconds and 500 MiB. These apply to the complete workspace and
@@ -51,6 +53,19 @@ Classification. See `roadmap.md` for scope and exit criteria.
   the MVP.
 
 ## Validation status
+
+Checks after standardizing human-facing product wording on 2026-08-12:
+
+- A case-insensitive repository scan found no remaining legacy human-facing product-name variants.
+  Remaining related matches are intentional distribution, import-package, CLI, test, and CI
+  identifiers.
+- `python -m pytest --basetemp <external-temp> -o cache_dir=<external-cache>
+  --cov=readme_agent --cov-branch --cov-report=term-missing --cov-fail-under=90`: 59 passed,
+  2 skipped because this Windows environment did not permit symlink creation; total coverage was
+  92.56%.
+- `python -m ruff check .`: passed.
+- `python -m mypy`: passed with 13 source files checked.
+- `git diff --check`: passed.
 
 Checks after adding safe workspace materialization on 2026-08-12:
 
@@ -87,8 +102,8 @@ Checks after adding the lightweight quality gate on 2026-08-06:
 
 ## Known issues and open questions
 
-- The repository/project is called Readify in planning context, while package, CLI, and README
-  names use AI README Agent. No rename decision has been made.
+- The distribution, import package, and CLI retain legacy technical identifiers. Changing them
+  requires an explicit compatibility and migration plan; it is not part of the wording cleanup.
 - The symlink-specific unit test is skipped when the host cannot create symlinks.
 
 ## Recommended next action
