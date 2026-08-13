@@ -1,4 +1,4 @@
-"""Command-line interface for AI README Agent."""
+"""Command-line interface for Readify."""
 
 from __future__ import annotations
 

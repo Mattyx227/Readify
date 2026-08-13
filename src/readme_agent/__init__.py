@@ -1,3 +1,3 @@
-"""AI README Agent package."""
+"""Readify package."""
 
 __version__ = "0.1.0"

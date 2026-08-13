@@ -1,1 +1,1 @@
-"""Test suite for AI README Agent."""
+"""Test suite for Readify."""

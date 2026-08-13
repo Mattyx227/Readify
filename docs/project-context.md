@@ -3,8 +3,9 @@
 ## Purpose and scope
 
 Readify is building an evidence-driven workflow for generating or updating repository README
-files. The installed Python package and CLI are currently named `ai-readme-agent`, `readme_agent`,
-and `readme-agent`; changing those names is not part of the current documentation work.
+files. Readify is the human-facing product name. The installed distribution, Python package, and
+CLI retain the technical identifiers `ai-readme-agent`, `readme_agent`, and `readme-agent` until a
+separate compatibility-aware migration is explicitly requested.
 
 The MVP boundary is a reliable local workflow that accepts a repository source, creates a safe
 workspace, inventories and classifies the repository, collects structured evidence, plans and
@@ -151,3 +152,13 @@ already implemented.
   approach avoids premature abstractions.
 - **Consequences:** Preserve separation of concerns, but add interfaces and registries only when the
   active milestone has a concrete need for them.
+
+### D-008: Use Readify as the human-facing product name
+
+- **Status:** Accepted
+- **Context:** Earlier repository text used both Readify and a legacy descriptive project name.
+- **Rationale:** One product name avoids ambiguity in documentation, source docstrings, and project
+  communication.
+- **Consequences:** Human-facing wording uses Readify. Existing distribution, import, and CLI
+  identifiers remain unchanged until a separately scoped technical migration addresses
+  compatibility.
