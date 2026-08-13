@@ -9,14 +9,14 @@ from typing import Literal, cast
 
 import pytest
 
-import readme_agent.workspace as workspace_module
-from readme_agent.inventory import inventory_directory
-from readme_agent.sources import (
+import readify.workspace as workspace_module
+from readify.inventory import inventory_directory
+from readify.sources import (
     LocalRepositorySource,
     PublicGitRepositorySource,
     RepositorySource,
 )
-from readme_agent.workspace import (
+from readify.workspace import (
     MaterializationLimits,
     RepositoryWorkspace,
     WorkspaceError,
@@ -93,7 +93,7 @@ def _install_fake_git(
 ) -> dict[str, object]:
     captured: dict[str, object] = {}
     monkeypatch.setattr(
-        "readme_agent.workspace.shutil.which", lambda _name: "C:/Git/bin/git.exe"
+        "readify.workspace.shutil.which", lambda _name: "C:/Git/bin/git.exe"
     )
 
     def popen(command: list[str], **kwargs: object) -> FakeGitProcess:
@@ -103,7 +103,7 @@ def _install_fake_git(
             create_workspace(Path(command[-1]))
         return process
 
-    monkeypatch.setattr("readme_agent.workspace.subprocess.Popen", popen)
+    monkeypatch.setattr("readify.workspace.subprocess.Popen", popen)
     return captured
 
 
@@ -181,7 +181,7 @@ def test_local_timeout_removes_partial_workspace(
     created = _track_temporary_directories(monkeypatch, temporary_parent)
     monotonic_values = iter((0.0, 2.0))
     monkeypatch.setattr(
-        "readme_agent.workspace.time.monotonic", lambda: next(monotonic_values)
+        "readify.workspace.time.monotonic", lambda: next(monotonic_values)
     )
 
     with (
@@ -273,7 +273,7 @@ def test_local_acquisition_error_is_actionable(
     def fail_copy(*_args: object, **_kwargs: object) -> int:
         raise PermissionError("access denied")
 
-    monkeypatch.setattr("readme_agent.workspace._copy_local_directory", fail_copy)
+    monkeypatch.setattr("readify.workspace._copy_local_directory", fail_copy)
 
     with pytest.raises(WorkspaceError, match=r"could not materialize.*access denied"), materialize(
         LocalRepositorySource(source_path)
@@ -352,7 +352,7 @@ def test_public_repository_reports_missing_git(
     temporary_parent = tmp_path / "temporary"
     temporary_parent.mkdir()
     created = _track_temporary_directories(monkeypatch, temporary_parent)
-    monkeypatch.setattr("readme_agent.workspace.shutil.which", lambda _name: None)
+    monkeypatch.setattr("readify.workspace.shutil.which", lambda _name: None)
 
     with (
         pytest.raises(WorkspaceError, match="Git is required"),
@@ -390,7 +390,7 @@ def test_public_repository_timeout_terminates_git_and_cleans_up(
     created = _track_temporary_directories(monkeypatch, tmp_path)
     monotonic_values = iter((0.0, 2.0))
     monkeypatch.setattr(
-        "readme_agent.workspace.time.monotonic", lambda: next(monotonic_values)
+        "readify.workspace.time.monotonic", lambda: next(monotonic_values)
     )
 
     with (
@@ -421,7 +421,7 @@ def test_public_repository_size_limit_terminates_git_and_cleans_up(
     created = _track_temporary_directories(monkeypatch, tmp_path)
     monotonic_values = iter((0.0, 0.1))
     monkeypatch.setattr(
-        "readme_agent.workspace.time.monotonic", lambda: next(monotonic_values)
+        "readify.workspace.time.monotonic", lambda: next(monotonic_values)
     )
 
     with (

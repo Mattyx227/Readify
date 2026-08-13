@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from readme_agent.models import ExcludedRecord, FileRecord, Inventory
+from readify.models import ExcludedRecord, FileRecord, Inventory
 
 DEFAULT_EXCLUDED_DIRECTORIES = frozenset(
     {

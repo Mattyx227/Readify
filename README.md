@@ -41,13 +41,13 @@ directly, for example `.\.venv\Scripts\python.exe`.
 Inventory a local repository:
 
 ```powershell
-readme-agent inventory C:\path\to\repository
+readify inventory C:\path\to\repository
 ```
 
 Write JSON to a file and override safety limits:
 
 ```powershell
-readme-agent inventory C:\path\to\repository `
+readify inventory C:\path\to\repository `
   --output inventory.json `
   --max-files 5000 `
   --max-file-size 1048576
@@ -82,7 +82,7 @@ Paths inside the report use forward slashes for portability. Results are sorted 
 ## Quality checks
 
 ```powershell
-python -m pytest --cov=readme_agent --cov-branch --cov-report=term-missing --cov-fail-under=90
+python -m pytest --cov=readify --cov-branch --cov-report=term-missing --cov-fail-under=90
 python -m ruff check .
 python -m mypy
 ```
