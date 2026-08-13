@@ -15,10 +15,15 @@ inventory. It does not execute repository code or call an LLM.
 - Enforce configurable limits for file count and individual file size.
 - Detect likely binary files using a small content sample.
 - Emit a stable, structured JSON report to standard output or a file.
+- Classify common implementation languages by text-file extension, preserving file and byte
+  counts for polyglot repositories.
+- Detect evidence-backed repository signals, including ecosystems, package managers, project
+  configuration, and build systems, from inventoried filenames.
 
-The current CLI remains limited to inventorying an existing local directory. Classification,
+The current CLI remains limited to inventorying an existing local directory. Classification is
+available as a typed Python boundary but is not yet exposed through the CLI. Framework detection,
 specialized analyzers, README generation, API endpoints, and GitHub pull requests are intentionally
-deferred to later milestones.
+deferred to later slices and milestones.
 
 ## Prerequisites
 

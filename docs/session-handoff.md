@@ -8,7 +8,8 @@ architecture and rationale in `project-context.md`.
 - Python 3.12 package and distribution `readify`, version `0.1.0`.
 - CLI command `readify inventory` inventories an existing local directory and emits JSON.
 - Implemented modules: typed repository sources, context-managed workspace materialization,
-  immutable inventory models, passive bounded scanner, and CLI serialization.
+  immutable inventory and classification models, passive bounded scanner, deterministic language
+  and repository-signal classifier, and inventory CLI serialization.
 - Repository-source validation accepts existing local directories and public GitHub HTTPS URLs.
   Materialization copies local sources or performs guarded shallow Git clones into isolated,
   size-limited temporary workspaces with an acquisition timeout and unconditional cleanup.
@@ -16,8 +17,9 @@ architecture and rationale in `project-context.md`.
   CLI behavior.
 - A lightweight GitHub Actions gate enforces 90% branch-aware coverage, Ruff linting, and strict
   mypy checks on Python 3.12.
-- The CLI is not yet wired to the source and workspace APIs. No classifier, analyzer registry,
-  evidence bundle, README generation or validation, LLM integration, API, or Git delivery exists.
+- The CLI is not yet wired to the source, workspace, or classifier APIs. No framework or broader
+  tooling classification, analyzer registry, evidence bundle, README generation or validation,
+  LLM integration, API, or Git delivery exists.
 
 ## Latest completed milestone
 
@@ -31,6 +33,19 @@ Classification. See `roadmap.md` for scope and exit criteria.
 
 - Aligned the distribution, Python package, module entry point, and CLI command on `readify` without
   legacy aliases. The early version makes a clean migration preferable to compatibility scaffolding.
+- Added a pure `classify_repository(Inventory) -> RepositoryClassification` boundary. It cannot
+  walk the workspace, open files, execute repository content, or invoke an LLM.
+- Language classification covers a practical MVP extension set, ignores non-text files and unknown
+  or configuration/documentation extensions, preserves polyglot results, and orders them by
+  descending source bytes with a language-name tie-breaker.
+- Generic repository signals group matching inventory paths under evidence-backed names and
+  categories. `package.json` identifies the Node.js ecosystem but does not imply npm; npm, Yarn,
+  and pnpm require their respective lockfiles.
+- `requirements.txt` does not imply pip because its consumer cannot be proven from its filename.
+  Go source and module files and Rust source and Cargo files have direct deterministic coverage;
+  related configuration and lock paths are retained as evidence.
+- Kept framework detection, broader tooling detection, content parsing, classifier CLI output, an
+  analyzer registry, and scoring or confidence systems outside this slice.
 - Added a frozen, slotted `RepositoryWorkspace` containing only its owned root path, with lifecycle
   controlled by the `materialize` context manager.
 - Added acquisition limits of 60 seconds and 500 MiB. These apply to the complete workspace and
@@ -54,6 +69,17 @@ Classification. See `roadmap.md` for scope and exit criteria.
 
 ## Validation status
 
+Checks after refining the first deterministic classifier slice on 2026-08-12:
+
+- Focused classifier tests: 14 passed.
+- `python -m pytest --basetemp <external-temp> -o cache_dir=<external-cache>
+  --cov=readify --cov-branch --cov-report=term-missing --cov-fail-under=90`: 73 passed,
+  2 skipped because this Windows environment did not permit symlink creation; total coverage was
+  93.26%, with 100% branch coverage for the classifier.
+- `python -m ruff check .`: passed.
+- `python -m mypy`: passed with 15 source files checked.
+- `git diff --check`: passed.
+
 Checks after aligning all product and technical identifiers on 2026-08-12:
 
 - The `readify` distribution installed successfully in editable mode. Distribution metadata,
@@ -75,5 +101,6 @@ The local virtual environment used Python 3.14.7; CI remains configured for Pyth
 
 ## Recommended next action
 
-Design the deterministic repository-classification boundary using normalized inventory output;
-do not give the classifier unrestricted workspace access.
+Add the next small classifier slice: conservative framework detection from unambiguous normalized
+inventory filenames and paths. Keep dependency-file content parsing and other bounded reads for the
+later analyzer/evidence stage, and do not give the classifier workspace access.

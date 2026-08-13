@@ -20,6 +20,7 @@ on it.
 
 ## Working rules
 
+- Use the `feat/` branch prefix for new feature work in Codex sessions.
 - Inspect the existing implementation before changing it. Describe current code and planned
   architecture separately.
 - Follow the active milestone in `docs/roadmap.md`. Do not expand product scope without an explicit

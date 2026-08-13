@@ -62,6 +62,12 @@ Completed exit criteria:
 Derive languages, frameworks, build systems, and tooling deterministically from inventory facts.
 Exit when results are typed, explainable, and tested against representative repositories.
 
+The first slice detects common implementation languages and high-confidence repository signals for
+ecosystems, package managers, project configuration, and build systems from normalized inventory
+metadata. It preserves polyglot results, deterministic evidence, and the inventory access boundary.
+Framework detection, broader tooling classification, and CLI integration remain incomplete, so the
+classification milestone is still active.
+
 ## Subsequent MVP milestones
 
 ### 1. Analyzers and evidence bundle
