@@ -37,7 +37,7 @@ jobs:
       - name: Test with coverage
         run: >-
           python -m pytest
-          --cov=readme_agent
+          --cov=readify
           --cov-branch
           --cov-report=term-missing
           --cov-fail-under=90

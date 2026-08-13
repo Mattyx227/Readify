@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ai-readme-agent"
+name = "readify"
 version = "0.1.0"
 description = "Evidence-driven repository analysis and README generation"
 readme = "README.md"
@@ -21,7 +21,7 @@ dev = [
 ]
 
 [project.scripts]
-readme-agent = "readme_agent.cli:main"
+readify = "readify.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

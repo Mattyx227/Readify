@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from readme_agent.cli import main
+from readify.cli import main
 
 
 def test_cli_outputs_inventory_json(

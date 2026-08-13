@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from readme_agent.sources import (
+from readify.sources import (
     LocalRepositorySource,
     PublicGitRepositorySource,
     RepositorySource,

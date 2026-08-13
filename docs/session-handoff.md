@@ -5,8 +5,8 @@ architecture and rationale in `project-context.md`.
 
 ## Current repository state
 
-- Python 3.12 package `readme_agent`, distributed as `ai-readme-agent` version `0.1.0`.
-- CLI command `readme-agent inventory` inventories an existing local directory and emits JSON.
+- Python 3.12 package and distribution `readify`, version `0.1.0`.
+- CLI command `readify inventory` inventories an existing local directory and emits JSON.
 - Implemented modules: typed repository sources, context-managed workspace materialization,
   immutable inventory models, passive bounded scanner, and CLI serialization.
 - Repository-source validation accepts existing local directories and public GitHub HTTPS URLs.
@@ -29,8 +29,8 @@ Classification. See `roadmap.md` for scope and exit criteria.
 
 ## Latest session decisions
 
-- Standardized human-facing project wording on Readify. The installed distribution, Python import
-  package, and CLI keep their existing technical identifiers pending a separately scoped migration.
+- Aligned the distribution, Python package, module entry point, and CLI command on `readify` without
+  legacy aliases. The early version makes a clean migration preferable to compatibility scaffolding.
 - Added a frozen, slotted `RepositoryWorkspace` containing only its owned root path, with lifecycle
   controlled by the `materialize` context manager.
 - Added acquisition limits of 60 seconds and 500 MiB. These apply to the complete workspace and
@@ -54,56 +54,23 @@ Classification. See `roadmap.md` for scope and exit criteria.
 
 ## Validation status
 
-Checks after standardizing human-facing product wording on 2026-08-12:
+Checks after aligning all product and technical identifiers on 2026-08-12:
 
-- A case-insensitive repository scan found no remaining legacy human-facing product-name variants.
-  Remaining related matches are intentional distribution, import-package, CLI, test, and CI
-  identifiers.
-- `python -m pytest --basetemp <external-temp> -o cache_dir=<external-cache>
-  --cov=readme_agent --cov-branch --cov-report=term-missing --cov-fail-under=90`: 59 passed,
-  2 skipped because this Windows environment did not permit symlink creation; total coverage was
-  92.56%.
+- The `readify` distribution installed successfully in editable mode. Distribution metadata,
+  `import readify`, `python -m readify --help`, and `readify --help` all resolved correctly; the
+  former import package was not discoverable.
+- An exhaustive tracked-workspace scan found no former distribution, package, or CLI identifiers.
+- `python -m pytest --basetemp <external-temp> -o cache_dir=<external-cache> --cov=readify
+  --cov-branch --cov-report=term-missing --cov-fail-under=90`: 59 passed, 2 skipped because this
+  Windows environment did not permit symlink creation; total coverage was 92.56%.
 - `python -m ruff check .`: passed.
 - `python -m mypy`: passed with 13 source files checked.
-- `git diff --check`: passed.
-
-Checks after adding safe workspace materialization on 2026-08-12:
-
-- `python -m pytest --basetemp <external-temp> -o cache_dir=<external-cache>
-  --cov=readme_agent --cov-branch --cov-report=term-missing --cov-fail-under=90`: 59 passed,
-  2 skipped because this Windows environment did not permit symlink creation; total coverage was
-  92.56%.
-- Focused workspace tests: 20 passed, 1 skipped for the same symlink restriction.
-- `python -m ruff check .`: passed.
-- `python -m mypy`: passed with 13 source files checked.
-- A live smoke test shallow-cloned `octocat/Hello-World`, inventoried its one file, and confirmed
-  the owned workspace was removed after context exit.
-- `git diff --check`: passed.
-
-Checks after adding typed repository sources on 2026-08-08:
-
-- `python -m pytest --cov=readme_agent --cov-branch --cov-report=term-missing
-  --cov-fail-under=90`: 39 passed, 1 skipped because this Windows environment did not permit
-  symlink creation; total coverage was 94.31%.
-- `python -m ruff check .`: passed.
-- `python -m mypy`: passed with 11 source files checked.
 - `git diff --check`: passed.
 
 The local virtual environment used Python 3.14.7; CI remains configured for Python 3.12.
 
-Checks after adding the lightweight quality gate on 2026-08-06:
-
-- `python -m pytest --basetemp <workspace-temp> --cov=readme_agent --cov-branch
-  --cov-report=term-missing --cov-fail-under=90`: 9 passed, 1 skipped because this Windows
-  environment did not permit symlink creation; total coverage was 91.11%.
-- `python -m ruff check .`: passed.
-- `python -m mypy`: passed with 9 source files checked.
-- `git diff --check`: passed.
-
 ## Known issues and open questions
 
-- The distribution, import package, and CLI retain legacy technical identifiers. Changing them
-  requires an explicit compatibility and migration plan; it is not part of the wording cleanup.
 - The symlink-specific unit test is skipped when the host cannot create symlinks.
 
 ## Recommended next action

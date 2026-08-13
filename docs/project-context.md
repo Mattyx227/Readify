@@ -3,9 +3,8 @@
 ## Purpose and scope
 
 Readify is building an evidence-driven workflow for generating or updating repository README
-files. Readify is the human-facing product name. The installed distribution, Python package, and
-CLI retain the technical identifiers `ai-readme-agent`, `readme_agent`, and `readme-agent` until a
-separate compatibility-aware migration is explicitly requested.
+files. The installed distribution, Python package, module entry point, and CLI are all named
+`readify`.
 
 The MVP boundary is a reliable local workflow that accepts a repository source, creates a safe
 workspace, inventories and classifies the repository, collects structured evidence, plans and
@@ -29,7 +28,7 @@ The repository-source, safe-workspace, and local-inventory boundaries exist:
 4. Materialization applies its own acquisition timeout and total workspace-size limit. Remote Git
    acquisition disables hooks, credentials, submodules, tags, user configuration, and interactive
    prompts.
-5. The `readme-agent inventory` CLI accepts a local directory and optional inventory limits; it is
+5. The `readify inventory` CLI accepts a local directory and optional inventory limits; it is
    not yet wired to the repository-source and workspace APIs.
 6. `inventory_directory` resolves and walks a supplied workspace without following symlinks.
 7. The scanner excludes known sensitive files, dependency and build directories, VCS metadata,
@@ -153,12 +152,12 @@ already implemented.
 - **Consequences:** Preserve separation of concerns, but add interfaces and registries only when the
   active milestone has a concrete need for them.
 
-### D-008: Use Readify as the human-facing product name
+### D-008: Use Readify consistently across product and technical identifiers
 
 - **Status:** Accepted
-- **Context:** Earlier repository text used both Readify and a legacy descriptive project name.
-- **Rationale:** One product name avoids ambiguity in documentation, source docstrings, and project
-  communication.
-- **Consequences:** Human-facing wording uses Readify. Existing distribution, import, and CLI
-  identifiers remain unchanged until a separately scoped technical migration addresses
-  compatibility.
+- **Context:** Earlier repository text and technical identifiers used a legacy descriptive name.
+- **Rationale:** One name avoids ambiguity in documentation, imports, commands, packaging, and
+  project communication. The project is at version 0.1.0, so correcting the identity early is less
+  costly than maintaining compatibility aliases.
+- **Consequences:** The distribution, Python import package, module entry point, and CLI command all
+  use `readify`. No legacy package or command aliases are maintained.

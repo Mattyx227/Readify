@@ -3,7 +3,7 @@ from typing import cast
 
 import pytest
 
-from readme_agent.sources import (
+from readify.sources import (
     LocalRepositorySource,
     PublicGitRepositorySource,
     RepositorySourceError,

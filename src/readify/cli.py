@@ -8,13 +8,13 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from readme_agent.inventory import InventoryError, InventoryLimits, inventory_directory
+from readify.inventory import InventoryError, InventoryLimits, inventory_directory
 
 
 def build_parser() -> argparse.ArgumentParser:
     """Create the command-line argument parser."""
 
-    parser = argparse.ArgumentParser(prog="readme-agent")
+    parser = argparse.ArgumentParser(prog="readify")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     inventory_parser = subparsers.add_parser(
