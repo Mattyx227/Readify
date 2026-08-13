@@ -18,23 +18,27 @@ abstractions.
 
 ## Architecture today
 
-The local inventory foundation and typed repository-source boundary exist:
+The repository-source, safe-workspace, and local-inventory boundaries exist:
 
 1. Frozen source models distinguish an existing local directory from a supported public Git URL.
 2. Source validation currently permits local directories and unauthenticated GitHub repository
    URLs over HTTPS; it rejects credentials, other protocols, and other hosts.
-3. The `readme-agent inventory` CLI accepts a local directory and optional safety limits.
-4. `inventory_directory` resolves and walks that directory without following symlinks.
-5. The scanner excludes known sensitive files, dependency and build directories, VCS metadata,
+3. Context-managed materialization copies a local source or shallow-clones a public remote into an
+   isolated, Readify-owned temporary workspace and cleans it up after success or failure.
+4. Materialization applies its own acquisition timeout and total workspace-size limit. Remote Git
+   acquisition disables hooks, credentials, submodules, tags, user configuration, and interactive
+   prompts.
+5. The `readme-agent inventory` CLI accepts a local directory and optional inventory limits; it is
+   not yet wired to the repository-source and workspace APIs.
+6. `inventory_directory` resolves and walks a supplied workspace without following symlinks.
+7. The scanner excludes known sensitive files, dependency and build directories, VCS metadata,
    symlinks, junctions, and oversized files. It bounds file count, individual file size, and total
    included size.
-6. It emits immutable dataclass models for included files, exclusions, and the complete inventory.
-7. The CLI serializes that model as stable, path-sorted JSON to standard output or a file.
+8. It emits immutable dataclass models for included files, exclusions, and the complete inventory.
+9. The CLI serializes that model as stable, path-sorted JSON to standard output or a file.
 
-The implementation does not acquire remote repositories, isolate a repository workspace, classify
-languages or tooling, run specialized analyzers, collect an evidence bundle, call an LLM, plan or
-validate a README, or perform Git hosting operations. The existing CLI is not yet wired to the
-repository-source models.
+The implementation does not classify languages or tooling, run specialized analyzers, collect an
+evidence bundle, call an LLM, plan or validate a README, or perform Git hosting operations.
 
 ## Intended staged pipeline
 
@@ -43,7 +47,7 @@ The names below express responsibilities and boundaries, not finalized interface
 | Stage | Responsibility | State |
 | --- | --- | --- |
 | `RepositorySource` | Describe and validate an allowed local or remote repository input. | Initial typed models and policy validation exist. |
-| `RepositoryWorkspace` | Materialize an isolated, bounded workspace while protecting the host from untrusted content. | Active design; no abstraction exists. |
+| `RepositoryWorkspace` | Materialize an isolated, bounded workspace while protecting the host from untrusted content. | Context-managed local copy and shallow public Git clone exist. |
 | `InventoryScanner` | Normalize workspace contents into a deterministic, typed record of safe files and exclusions. | Initial local implementation exists. |
 | `RepositoryClassifier` | Infer languages, frameworks, build systems, and tooling from inventory evidence. | Planned. |
 | `AnalyzerRegistry` | Select deterministic, specialized analyzers for classified repositories. | Planned. |
@@ -59,6 +63,10 @@ Repository acquisition and workspace materialization are the host-safety boundar
 allowed sources, enforce acquisition limits, isolate untrusted content, and restrict cleanup to
 workspaces created by Readify. Repository content must never be executed: Readify does not run its
 code, scripts, builds, package managers, hooks, or discovered commands.
+
+Materialization limits apply to elapsed acquisition time and all bytes in the owned repository
+workspace, including Git metadata and content inventory may later exclude. Inventory limits remain
+a distinct policy over file count, individual file size, and normalized included content.
 
 Inventory is the normalization and downstream-access boundary. It converts workspace contents into
 bounded, typed repository facts while centralizing traversal, exclusion, and size-limit behavior.

@@ -20,7 +20,7 @@ stable structured JSON through a CLI. Unit tests cover its main behavior.
 
 This milestone does not include a repository-source model or safe workspace acquisition.
 
-## Active: repository source and safe workspace
+## Completed: repository source and safe workspace
 
 Introduce the boundary that turns an allowed repository source into a bounded workspace for the
 existing inventory scanner. Acquisition and workspace materialization protect the host while
@@ -42,7 +42,7 @@ milestone:
 - Multiple Git hosting providers.
 - Archive-download acquisition.
 
-Exit criteria:
+Completed exit criteria:
 
 - A small typed representation distinguishes supported repository sources.
 - Local inputs and public, unauthenticated Git-over-HTTPS inputs have explicit validation, resource
@@ -57,25 +57,25 @@ Exit criteria:
   relevant to acquisition.
 - pytest, Ruff, and mypy pass.
 
-## Subsequent MVP milestones
-
-### 1. Classification
+## Active: classification
 
 Derive languages, frameworks, build systems, and tooling deterministically from inventory facts.
 Exit when results are typed, explainable, and tested against representative repositories.
 
-### 2. Analyzers and evidence bundle
+## Subsequent MVP milestones
+
+### 1. Analyzers and evidence bundle
 
 Select focused analyzers based on classification and produce curated structured evidence with
 bounded file reads. Exit when downstream code no longer needs unrestricted repository access.
 
-### 3. README planning, generation, and validation
+### 2. README planning, generation, and validation
 
 Create an evidence-supported README plan, add an evidence-bounded LLM generator, and validate the
 result for required structure and unsupported claims. Exit when the local workflow produces a
 reviewable README without silently overwriting source content.
 
-### 4. Optional Git delivery
+### 3. Optional Git delivery
 
 Add a dry-run-first workflow for branch creation, commit, and pull request creation after local
 generation is stable. Exit when all mutations are explicit, recoverable where practical, and
