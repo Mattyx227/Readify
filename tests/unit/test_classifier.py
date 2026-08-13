@@ -43,10 +43,17 @@ def test_classifies_python_language_and_project_signals() -> None:
     assert result.languages[0].file_count == 2
     assert result.languages[0].total_size_bytes == 25
     assert result.languages[0].extensions == (".py", ".pyi")
-    assert [(item.name, item.category) for item in result.build_systems] == [
-        ("pip", "package-manager"),
+    assert [(item.name, item.category) for item in result.signals] == [
         ("Python project", "project-configuration"),
     ]
+
+
+def test_requirements_file_does_not_imply_pip() -> None:
+    result = classify_repository(
+        _inventory(_file("requirements.txt", 4, ".txt"))
+    )
+
+    assert result.signals == ()
 
 
 def test_classifies_java_and_maven() -> None:
@@ -58,8 +65,8 @@ def test_classifies_java_and_maven() -> None:
     )
 
     assert [item.language for item in result.languages] == ["Java"]
-    assert result.build_systems[0].name == "Maven"
-    assert result.build_systems[0].evidence_paths == ("pom.xml",)
+    assert result.signals[0].name == "Maven"
+    assert result.signals[0].evidence_paths == ("pom.xml",)
 
 
 def test_classifies_scala_and_sbt() -> None:
@@ -73,7 +80,7 @@ def test_classifies_scala_and_sbt() -> None:
 
     assert result.languages[0].language == "Scala"
     assert result.languages[0].file_count == 2
-    assert [(item.name, item.evidence_paths) for item in result.build_systems] == [
+    assert [(item.name, item.evidence_paths) for item in result.signals] == [
         ("sbt", ("build.sbt",))
     ]
 
@@ -89,7 +96,61 @@ def test_node_manifest_does_not_imply_npm_for_typescript_and_javascript() -> Non
     )
 
     assert [item.language for item in result.languages] == ["TypeScript", "JavaScript"]
-    assert [item.name for item in result.build_systems] == ["Node.js", "Yarn"]
+    assert [item.name for item in result.signals] == ["Node.js", "Yarn"]
+
+
+def test_classifies_node_package_manager_lockfiles() -> None:
+    result = classify_repository(
+        _inventory(
+            _file("package.json", 8, ".json"),
+            _file("package-lock.json", 7, ".json"),
+            _file("pnpm-lock.yaml", 6, ".yaml"),
+            _file("yarn.lock", 5, ".lock"),
+        )
+    )
+
+    assert [(item.name, item.category) for item in result.signals] == [
+        ("Node.js", "ecosystem"),
+        ("npm", "package-manager"),
+        ("pnpm", "package-manager"),
+        ("Yarn", "package-manager"),
+    ]
+
+
+def test_classifies_go_source_and_module_files() -> None:
+    result = classify_repository(
+        _inventory(
+            _file("cmd/server/main.go", 30, ".go"),
+            _file("internal/server.go", 20, ".go"),
+            _file("go.mod", 10, ".mod"),
+            _file("go.sum", 5, ".sum"),
+        )
+    )
+
+    assert [item.language for item in result.languages] == ["Go"]
+    assert result.languages[0].file_count == 2
+    assert [(item.name, item.category, item.evidence_paths) for item in result.signals] == [
+        (
+            "Go modules",
+            "project-configuration",
+            ("go.mod", "go.sum"),
+        )
+    ]
+
+
+def test_classifies_rust_source_and_cargo_files() -> None:
+    result = classify_repository(
+        _inventory(
+            _file("src/main.rs", 30, ".rs"),
+            _file("Cargo.toml", 10, ".toml"),
+            _file("Cargo.lock", 5, ".lock"),
+        )
+    )
+
+    assert [item.language for item in result.languages] == ["Rust"]
+    assert [(item.name, item.category, item.evidence_paths) for item in result.signals] == [
+        ("Cargo", "build-system", ("Cargo.lock", "Cargo.toml"))
+    ]
 
 
 def test_preserves_polyglot_languages_ordered_by_bytes_then_name() -> None:
@@ -104,7 +165,7 @@ def test_preserves_polyglot_languages_ordered_by_bytes_then_name() -> None:
     assert [item.language for item in result.languages] == ["Go", "C", "Ruby"]
 
 
-def test_preserves_multiple_build_systems_and_groups_repeated_evidence() -> None:
+def test_preserves_multiple_signals_and_groups_repeated_evidence() -> None:
     result = classify_repository(
         _inventory(
             _file("services/web/package.json", 4, ".json"),
@@ -114,8 +175,8 @@ def test_preserves_multiple_build_systems_and_groups_repeated_evidence() -> None
         )
     )
 
-    assert [item.name for item in result.build_systems] == ["Cargo", "Maven", "Node.js"]
-    assert result.build_systems[1].evidence_paths == (
+    assert [item.name for item in result.signals] == ["Cargo", "Maven", "Node.js"]
+    assert result.signals[1].evidence_paths == (
         "pom.xml",
         "services/api/pom.xml",
     )
@@ -134,7 +195,7 @@ def test_unknown_and_configuration_extensions_are_not_languages() -> None:
     )
 
     assert result.languages == ()
-    assert result.build_systems == ()
+    assert result.signals == ()
 
 
 def test_binary_and_unreadable_files_do_not_produce_classifications() -> None:
@@ -146,15 +207,15 @@ def test_binary_and_unreadable_files_do_not_produce_classifications() -> None:
     )
 
     assert result.languages == ()
-    assert result.build_systems == ()
+    assert result.signals == ()
 
 
 def test_empty_inventory_produces_empty_classification() -> None:
     result = classify_repository(_inventory())
 
     assert result.languages == ()
-    assert result.build_systems == ()
-    assert result.to_dict() == {"languages": (), "build_systems": ()}
+    assert result.signals == ()
+    assert result.to_dict() == {"languages": (), "signals": ()}
 
 
 def test_output_is_deterministic_for_differently_ordered_inventory() -> None:
@@ -170,4 +231,4 @@ def test_output_is_deterministic_for_differently_ordered_inventory() -> None:
 
     assert first == second
     assert [item.language for item in first.languages] == ["Java", "Python"]
-    assert first.build_systems[0].evidence_paths == ("a/pom.xml", "z/pom.xml")
+    assert first.signals[0].evidence_paths == ("a/pom.xml", "z/pom.xml")

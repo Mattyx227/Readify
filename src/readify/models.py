@@ -22,7 +22,7 @@ type LanguageName = Literal[
     "Swift",
     "TypeScript",
 ]
-type BuildSystemName = Literal[
+type RepositorySignalName = Literal[
     "Cargo",
     "Go modules",
     "Gradle",
@@ -33,11 +33,10 @@ type BuildSystemName = Literal[
     "Python project",
     "Yarn",
     "npm",
-    "pip",
     "pnpm",
     "sbt",
 ]
-type BuildSystemCategory = Literal[
+type RepositorySignalCategory = Literal[
     "build-system",
     "ecosystem",
     "package-manager",
@@ -90,11 +89,11 @@ class LanguageClassification:
 
 
 @dataclass(frozen=True, slots=True)
-class BuildSystemClassification:
-    """Filename-backed evidence for an ecosystem, package manager, or build system."""
+class RepositorySignal:
+    """A deterministic repository characteristic supported by inventory paths."""
 
-    name: BuildSystemName
-    category: BuildSystemCategory
+    name: RepositorySignalName
+    category: RepositorySignalCategory
     evidence_paths: tuple[str, ...]
 
 
@@ -103,7 +102,7 @@ class RepositoryClassification:
     """Deterministic classification derived only from normalized inventory facts."""
 
     languages: tuple[LanguageClassification, ...]
-    build_systems: tuple[BuildSystemClassification, ...]
+    signals: tuple[RepositorySignal, ...]
 
     def to_dict(self) -> dict[str, object]:
         """Convert the classification to JSON-serializable built-in types."""

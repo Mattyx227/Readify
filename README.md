@@ -17,7 +17,8 @@ inventory. It does not execute repository code or call an LLM.
 - Emit a stable, structured JSON report to standard output or a file.
 - Classify common implementation languages by text-file extension, preserving file and byte
   counts for polyglot repositories.
-- Detect evidence-backed package ecosystem and build-system signals from inventoried filenames.
+- Detect evidence-backed repository signals, including ecosystems, package managers, project
+  configuration, and build systems, from inventoried filenames.
 
 The current CLI remains limited to inventorying an existing local directory. Classification is
 available as a typed Python boundary but is not yet exposed through the CLI. Framework detection,

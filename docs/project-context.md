@@ -36,10 +36,10 @@ The repository-source, safe-workspace, and local-inventory boundaries exist:
    included size.
 8. It emits immutable dataclass models for included files, exclusions, and the complete inventory.
 9. The CLI serializes that model as stable, path-sorted JSON to standard output or a file.
-10. `classify_repository` consumes an `Inventory` and emits immutable language and build-system
-    classifications with counts, byte totals, matched extensions, categories, and evidence paths.
-    Its rules use only normalized text-file metadata and never access the workspace or file
-    contents.
+10. `classify_repository` consumes an `Inventory` and emits immutable language classifications and
+    generic repository signals. Results retain counts, byte totals, matched extensions, signal
+    categories, and evidence paths. Rules use only normalized text-file metadata and never access
+    the workspace or file contents.
 
 The implementation does not classify frameworks or broader tooling, run specialized analyzers,
 collect an evidence bundle, call an LLM, plan or validate a README, or perform Git hosting
@@ -54,7 +54,7 @@ The names below express responsibilities and boundaries, not finalized interface
 | `RepositorySource` | Describe and validate an allowed local or remote repository input. | Initial typed models and policy validation exist. |
 | `RepositoryWorkspace` | Materialize an isolated, bounded workspace while protecting the host from untrusted content. | Context-managed local copy and shallow public Git clone exist. |
 | `InventoryScanner` | Normalize workspace contents into a deterministic, typed record of safe files and exclusions. | Initial local implementation exists. |
-| `RepositoryClassifier` | Infer languages, frameworks, build systems, and tooling from inventory evidence. | Initial language and build/package-system slice exists; frameworks and broader tooling remain planned. |
+| `RepositoryClassifier` | Infer languages, frameworks, build systems, and tooling from inventory evidence. | Initial language and filename-backed repository-signal slice exists; frameworks and broader tooling remain planned. |
 | `AnalyzerRegistry` | Select deterministic, specialized analyzers for classified repositories. | Planned. |
 | `EvidenceBundle` | Hold curated facts and bounded excerpts for downstream consumers. | Planned. |
 | `ReadmePlanner` | Choose an evidence-supported README structure and content plan. | Planned. |

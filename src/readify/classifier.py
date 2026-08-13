@@ -6,13 +6,13 @@ from collections import defaultdict
 from pathlib import PurePosixPath
 
 from readify.models import (
-    BuildSystemCategory,
-    BuildSystemClassification,
-    BuildSystemName,
     Inventory,
     LanguageClassification,
     LanguageName,
     RepositoryClassification,
+    RepositorySignal,
+    RepositorySignalCategory,
+    RepositorySignalName,
 )
 
 LANGUAGE_BY_EXTENSION: dict[str, LanguageName] = {
@@ -46,14 +46,16 @@ LANGUAGE_BY_EXTENSION: dict[str, LanguageName] = {
     ".zsh": "Shell",
 }
 
-type BuildSignal = tuple[BuildSystemName, BuildSystemCategory]
+type SignalDefinition = tuple[RepositorySignalName, RepositorySignalCategory]
 
-BUILD_SIGNAL_BY_FILENAME: dict[str, BuildSignal] = {
+SIGNAL_BY_FILENAME: dict[str, SignalDefinition] = {
     "build.gradle": ("Gradle", "build-system"),
     "build.gradle.kts": ("Gradle", "build-system"),
     "build.sbt": ("sbt", "build-system"),
+    "cargo.lock": ("Cargo", "build-system"),
     "cargo.toml": ("Cargo", "build-system"),
     "go.mod": ("Go modules", "project-configuration"),
+    "go.sum": ("Go modules", "project-configuration"),
     "package-lock.json": ("npm", "package-manager"),
     "package.json": ("Node.js", "ecosystem"),
     "pipfile": ("Pipenv", "package-manager"),
@@ -61,7 +63,6 @@ BUILD_SIGNAL_BY_FILENAME: dict[str, BuildSignal] = {
     "poetry.lock": ("Poetry", "package-manager"),
     "pom.xml": ("Maven", "build-system"),
     "pyproject.toml": ("Python project", "project-configuration"),
-    "requirements.txt": ("pip", "package-manager"),
     "yarn.lock": ("Yarn", "package-manager"),
 }
 
@@ -72,7 +73,7 @@ def classify_repository(inventory: Inventory) -> RepositoryClassification:
     language_counts: dict[LanguageName, int] = defaultdict(int)
     language_sizes: dict[LanguageName, int] = defaultdict(int)
     language_extensions: dict[LanguageName, set[str]] = defaultdict(set)
-    build_evidence: dict[BuildSignal, list[str]] = defaultdict(list)
+    signal_evidence: dict[SignalDefinition, list[str]] = defaultdict(list)
 
     for file in inventory.files:
         if file.kind != "text":
@@ -85,9 +86,9 @@ def classify_repository(inventory: Inventory) -> RepositoryClassification:
             language_extensions[language].add(file.extension.casefold())
 
         filename = PurePosixPath(file.path).name.casefold()
-        build_signal = BUILD_SIGNAL_BY_FILENAME.get(filename)
-        if build_signal is not None:
-            build_evidence[build_signal].append(file.path)
+        signal = SIGNAL_BY_FILENAME.get(filename)
+        if signal is not None:
+            signal_evidence[signal].append(file.path)
 
     languages = tuple(
         sorted(
@@ -103,14 +104,14 @@ def classify_repository(inventory: Inventory) -> RepositoryClassification:
             key=lambda result: (-result.total_size_bytes, result.language),
         )
     )
-    build_systems = tuple(
-        BuildSystemClassification(
+    signals = tuple(
+        RepositorySignal(
             name=name,
             category=category,
             evidence_paths=tuple(sorted(paths, key=str.casefold)),
         )
         for (name, category), paths in sorted(
-            build_evidence.items(), key=lambda item: item[0][0].casefold()
+            signal_evidence.items(), key=lambda item: item[0][0].casefold()
         )
     )
-    return RepositoryClassification(languages=languages, build_systems=build_systems)
+    return RepositoryClassification(languages=languages, signals=signals)

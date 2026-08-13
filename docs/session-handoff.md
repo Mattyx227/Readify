@@ -9,7 +9,7 @@ architecture and rationale in `project-context.md`.
 - CLI command `readify inventory` inventories an existing local directory and emits JSON.
 - Implemented modules: typed repository sources, context-managed workspace materialization,
   immutable inventory and classification models, passive bounded scanner, deterministic language
-  and build/package-system classifier, and inventory CLI serialization.
+  and repository-signal classifier, and inventory CLI serialization.
 - Repository-source validation accepts existing local directories and public GitHub HTTPS URLs.
   Materialization copies local sources or performs guarded shallow Git clones into isolated,
   size-limited temporary workspaces with an acquisition timeout and unconditional cleanup.
@@ -38,9 +38,12 @@ Classification. See `roadmap.md` for scope and exit criteria.
 - Language classification covers a practical MVP extension set, ignores non-text files and unknown
   or configuration/documentation extensions, preserves polyglot results, and orders them by
   descending source bytes with a language-name tie-breaker.
-- Build/package-system classification groups matching inventory paths under evidence-backed
-  signals. `package.json` identifies the Node.js ecosystem but does not imply npm; npm, Yarn, and
-  pnpm require their respective lockfiles.
+- Generic repository signals group matching inventory paths under evidence-backed names and
+  categories. `package.json` identifies the Node.js ecosystem but does not imply npm; npm, Yarn,
+  and pnpm require their respective lockfiles.
+- `requirements.txt` does not imply pip because its consumer cannot be proven from its filename.
+  Go source and module files and Rust source and Cargo files have direct deterministic coverage;
+  related configuration and lock paths are retained as evidence.
 - Kept framework detection, broader tooling detection, content parsing, classifier CLI output, an
   analyzer registry, and scoring or confidence systems outside this slice.
 - Added a frozen, slotted `RepositoryWorkspace` containing only its owned root path, with lifecycle
@@ -66,11 +69,11 @@ Classification. See `roadmap.md` for scope and exit criteria.
 
 ## Validation status
 
-Checks after adding the first deterministic classifier slice on 2026-08-12:
+Checks after refining the first deterministic classifier slice on 2026-08-12:
 
-- Focused classifier tests: 10 passed.
+- Focused classifier tests: 14 passed.
 - `python -m pytest --basetemp <external-temp> -o cache_dir=<external-cache>
-  --cov=readify --cov-branch --cov-report=term-missing --cov-fail-under=90`: 69 passed,
+  --cov=readify --cov-branch --cov-report=term-missing --cov-fail-under=90`: 73 passed,
   2 skipped because this Windows environment did not permit symlink creation; total coverage was
   93.26%, with 100% branch coverage for the classifier.
 - `python -m ruff check .`: passed.
