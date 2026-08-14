@@ -8,7 +8,10 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from readify.analysis import analyze_repository
 from readify.inventory import InventoryError, InventoryLimits, inventory_directory
+from readify.sources import RepositorySource, RepositorySourceError, parse_repository_source
+from readify.workspace import WorkspaceError
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -25,6 +28,11 @@ def build_parser() -> argparse.ArgumentParser:
     inventory_parser.add_argument("--max-files", type=int, default=10_000)
     inventory_parser.add_argument("--max-file-size", type=int, default=1_048_576)
     inventory_parser.add_argument("--max-total-size", type=int, default=100 * 1_048_576)
+
+    analyze_parser = subparsers.add_parser(
+        "analyze", help="analyze a local or public GitHub repository"
+    )
+    analyze_parser.add_argument("source", help="local directory or public GitHub HTTPS URL")
     return parser
 
 
@@ -33,6 +41,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "analyze":
+        return _run_analyze(parser, args.source)
 
     try:
         limits = InventoryLimits(
@@ -49,6 +60,38 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (InventoryError, OSError, ValueError) as exc:
         parser.exit(2, f"error: {exc}\n")
     return 0
+
+
+def _run_analyze(parser: argparse.ArgumentParser, raw_source: str) -> int:
+    try:
+        source = _parse_source_argument(raw_source)
+    except RepositorySourceError as exc:
+        parser.exit(2, f"error: invalid repository source: {exc}\n")
+
+    sys.stderr.write("Readify\n\n")
+    _write_progress("Source validated")
+    try:
+        result = analyze_repository(source, progress=_write_progress)
+    except WorkspaceError as exc:
+        parser.exit(2, f"error: repository acquisition failed: {exc}\n")
+    except InventoryError as exc:
+        parser.exit(2, f"error: inventory failed: {exc}\n")
+
+    sys.stdout.write(json.dumps(result.to_dict(), indent=2) + "\n")
+    return 0
+
+
+def _parse_source_argument(raw_source: str) -> RepositorySource:
+    source: Path | str
+    if "://" in raw_source or raw_source.casefold().startswith("git@"):
+        source = raw_source
+    else:
+        source = Path(raw_source)
+    return parse_repository_source(source)
+
+
+def _write_progress(message: str) -> None:
+    sys.stderr.write(f"[ok] {message}\n")
 
 
 if __name__ == "__main__":
